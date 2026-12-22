@@ -1,6 +1,6 @@
 # 题间（个人刷题室）SDD
 
-本文是 `practice-room/` 的行为、数据与安全基准。应用为纯前端单页；实现细节以代码和测试为准。用户操作见 [README](../README.md)，日常改动约定见 [AGENTS.md](../AGENTS.md)。
+本文是本仓库的行为、数据与安全基准。应用为纯前端单页；实现细节以代码和测试为准。用户操作见 [README](../README.md)，日常改动约定见 [AGENTS.md](../AGENTS.md)。
 
 ## 产品边界
 
@@ -85,7 +85,7 @@ Vue 3 + TypeScript + Vite，无服务端、路由或全局状态库；浏览器�
 - 图片只导入 HTTPS URL；Pintia 链接只接受受支持域名和题集路径。
 - 通用总分可由顶层 `totalScore` 提供；缺失时仅在题目分值均有效时汇总。旧 Pintia 总分优先使用摘要提供值。
 
-题干清洗的跨项目规则只维护在[仓库清洗规则](../../docs/pintia-question-cleaning-rules.md)。
+题干清洗的跨项目规则只维护在[扩展仓库清洗规则](https://github.com/quynj/pintia-answer-extension/blob/main/docs/pintia-question-cleaning-rules.md)。
 
 ### 答案文件
 
@@ -129,4 +129,4 @@ Vue 3 + TypeScript + Vite，无服务端、路由或全局状态库；浏览器�
 
 ## 验证与维护
 
-从 `practice-room/` 执行 `npm test`、`npm run typecheck`、`npm run build`。解析或状态逻辑变化应补充相应 `tests/` 用例。变更用户行为、数据契约、隐私或发布流程时，同步更新本文和 README；纯内部重构只在架构说明确实过时时更新。
+从仓库根目录执行 `npm test`、`npm run typecheck`、`npm run build`。解析或状态逻辑变化应补充相应 `tests/` 用例。变更用户行为、数据契约、隐私或发布流程时，同步更新本文和 README；纯内部重构只在架构说明确实过时时更新。

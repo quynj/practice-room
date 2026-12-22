@@ -9,7 +9,7 @@
 从 GitHub 仓库安装：
 
 ```bash
-npx skills add https://github.com/quynj/pintia-answer-extension --skill quynj-question-bank-converter --full-depth --agent '*' --yes
+npx skills add https://github.com/quynj/practice-room --skill quynj-question-bank-converter --full-depth --agent '*' --yes
 ```
 
 安装时应保留 `skills/quynj-question-bank-converter/` 的完整目录。Skill 的契约说明和模板均放在该目录内，可独立使用。

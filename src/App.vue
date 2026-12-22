@@ -322,7 +322,7 @@ function retakeExam(): void {
       <a
         v-if="screen === 'library'"
         class="footer-repository"
-        href="https://github.com/quynj/pintia-answer-extension/tree/main/practice-room"
+        href="https://github.com/quynj/practice-room"
         target="_blank"
         rel="noopener noreferrer"
       >项目仓库 <span aria-hidden="true">↗</span></a>
