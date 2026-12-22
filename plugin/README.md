@@ -6,10 +6,10 @@
 
 - [quynj-question-bank-converter](./skills/quynj-question-bank-converter/SKILL.md)：按通用 JSON 契约提取题目、答案、分类、图片和来源链接。
 
-从 GitHub 仓库安装：
+通过 skills 安装：
 
 ```bash
-npx skills add https://github.com/quynj/practice-room --skill quynj-question-bank-converter --full-depth --agent '*' --yes
+npx skills add quynj/practice-room --skill quynj-question-bank-converter -y
 ```
 
 安装时应保留 `skills/quynj-question-bank-converter/` 的完整目录。Skill 的契约说明和模板均放在该目录内，可独立使用。

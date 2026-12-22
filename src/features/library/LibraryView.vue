@@ -187,6 +187,21 @@ function formatSeconds(seconds: number): string {
       <p class="eyebrow"><span class="eyebrow-line" />YOUR LIBRARY</p>
       <h1>把题库，<em>收好。</em></h1>
       <p class="intro-text">找到一套题，继续练习。</p>
+      <div class="library-intro-notes">
+        <a
+          class="library-import-guide"
+          href="https://github.com/quynj/practice-room/blob/main/plugin/skills/quynj-question-bank-converter/SKILL.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="library-import-label">导入自己的题库</span>
+          <span class="library-import-copy">把 Markdown、文本或 PDF 交给 Agent，用<strong>题库转换 Skill</strong>整理成 JSON，再导入刷题室。</span>
+          <span class="library-import-arrow" aria-hidden="true">↗</span>
+        </a>
+        <p class="library-privacy-note">
+          <strong>本地处理</strong><i aria-hidden="true">·</i>作答与进度会自动保存在当前浏览器，刷新后可继续；本地导入题库在容量允许时也会保存。
+        </p>
+      </div>
     </div>
     <button
       v-if="activeBankEntry"
@@ -395,9 +410,5 @@ function formatSeconds(seconds: number): string {
       </div>
     </div>
 
-    <footer class="library-footer">
-      <span class="privacy-seal" aria-hidden="true">本地<br>处理</span>
-      <p>作答与进度会自动保存在当前浏览器，刷新后可继续；本地导入题库在容量允许时也会保存。</p>
-    </footer>
   </section>
 </template>

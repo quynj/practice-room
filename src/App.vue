@@ -288,7 +288,13 @@ function retakeExam(): void {
       <button v-if="screen !== 'library'" class="header-button" type="button" @click="requestReturnToLibrary">
         {{ screen === 'exam' ? '退出考试' : '题库首页' }} <span aria-hidden="true">↗</span>
       </button>
-      <span v-else class="masthead-spacer" aria-hidden="true" />
+      <a
+        v-else
+        class="header-guide"
+        href="https://github.com/quynj/practice-room/blob/main/docs/index.md"
+        target="_blank"
+        rel="noopener noreferrer"
+      >使用指南 <span aria-hidden="true">↗</span></a>
     </header>
 
     <main>

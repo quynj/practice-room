@@ -2,8 +2,6 @@
 
 本文定义刷题室未来使用的、与平台无关的题库与答案 JSON 格式。它用于普通题库导入、答案导入、文档转 JSON Skill 和独立仓库共享。
 
-> 状态：当前实现。Pintia 旧字段只由独立适配器转换，本契约不描述 Pintia API 原始结构。
-
 ## 设计原则
 
 - 题库和答案分别使用顶层数组，不把答案嵌入题目对象。
@@ -11,7 +9,7 @@
 - `questions[].id` 在同一 JSON 文件内必须唯一。
 - 通用格式不使用顶层题库 `id` 或 `questionBankId`。
 - `kind` 表示 JSON 文档类型，不表示题目类型。
-- 通用题型使用稳定的小写 kebab-case 名称；Pintia 旧题型只在适配器中转换。
+- 通用题型使用稳定的小写 kebab-case 名称。
 - 题库与答案可以放在同一个 JSON 文件，也可以分别放在两个文件。
 - 可选字段缺失时使用明确的默认值或隐藏对应 UI，不用空字符串伪造数据。
 - 未知字段可忽略；未知 `schemaVersion`、`kind` 或题型必须明确报错。
@@ -29,7 +27,7 @@
 2. `kind: "question-bank"` 的文件必须包含 `questions` 数组；可选包含 `answers` 数组。
 3. `kind: "answers"` 的文件必须包含 `answers` 数组，不需要 `questions`。
 4. 同时包含 `questions` 和 `answers` 时，按 `kind` 处理，不把其中一个静默忽略。
-5. 没有 `schemaVersion` 的旧 Pintia JSON 由旧格式适配器识别；这不属于通用格式。
+5. 没有 `schemaVersion` 的旧 Pintia JSON 不属于通用格式；其识别和转换规则见[Pintia 兼容适配](./pintia-adapters/README.md)。
 
 ## 题库 JSON
 
@@ -421,15 +419,10 @@
 - `sourceUrl`、图片 `url` 和其他 HTTPS 地址不能包含用户名或密码。
 - `number`、`sourceNumber`、`score`、`blankCount` 和 `totalScore` 必须是有限数值；计数和编号必须是正整数。
 - 未知字段可忽略；未知题型、未知状态或未知来源类型必须明确报错。
-- 通用格式不读取或推断 Pintia 的 `problemSetId`、`problemId`、`problemStatus`、`apiData`、`content` 或模板文本。
+- 通用格式只读取本契约定义的字段，不读取或推断旧 Pintia 字段。
 
 ## 与旧 Pintia 格式的边界
 
-旧 Pintia JSON 不包含 `schemaVersion` 和通用 `kind`，只由 Pintia 适配器读取。适配器负责：
+旧 Pintia JSON 不包含 `schemaVersion` 和通用 `kind`，不属于本契约。其识别、字段映射、校验和清洗规则集中维护在[Pintia 兼容适配目录](./pintia-adapters/README.md)。
 
-- `problemSetId`、`problemId` 和 `problemStatus` 的映射
-- Pintia 旧题型到通用题型的转换
-- `apiData`、模板文本、空位配置、Pintia 图片和来源链接的清洗
-- 旧文件缺少通用题目 ID 时的兼容策略
-
-通用格式的其他模块不得读取这些旧字段。适配器输出的领域对象必须与本契约一致，之后再进入练习、考试、合并和本地存储流程。
+通用格式的其他模块不得读取旧 Pintia 字段。适配器输出的领域对象必须与本契约一致，之后再进入练习、考试、合并和本地存储流程。
