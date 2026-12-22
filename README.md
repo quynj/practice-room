@@ -25,10 +25,10 @@
 
 [`plugin/`](./plugin/) 对外提供 `quynj-question-bank-converter` Agent Skill，可把 Markdown、纯文本、HTML 或 PDF 导出的文本整理成通用题库、答案或混合 JSON。Skill 随附通用契约与题库、答案、混合三种模板，可独立安装；它只读取用户提供的文档，不访问隐藏答案或执行代码。
 
-从 GitHub 仓库安装（递归发现仓库内的 Skill，并安装到所有检测到的 Agent）：
+通过 skills 安装：
 
 ```bash
-npx skills add https://github.com/quynj/practice-room --skill quynj-question-bank-converter --full-depth --agent '*' --yes
+npx skills add quynj/practice-room --skill quynj-question-bank-converter -y
 ```
 
 ## 本地开发
