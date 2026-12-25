@@ -6,8 +6,6 @@
 
 ## 截图
 
-把截图放入 `docs/assets/screenshots/`，使用下面的文件名即可显示。当前留有路径占位。
-
 ![题库列表与浅色主题](./docs/assets/screenshots/library.png)
 
 ![练习题与作答状态](./docs/assets/screenshots/practice.png)
