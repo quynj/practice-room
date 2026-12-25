@@ -47,7 +47,7 @@ function start(): void {
           <span>NEW EXAM</span>
           <h2 id="exam-setup-title">准备开始考试</h2>
         </div>
-        <button class="progress-dialog-close" type="button" aria-label="关闭考试设置" @click="cancel">×</button>
+        <button class="progress-dialog-close" type="button" aria-label="关闭考试设置" @click="cancel"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12" /></svg></button>
       </header>
 
       <div class="exam-setup-bank">
@@ -79,7 +79,7 @@ function start(): void {
       <footer class="exam-setup-actions">
         <button class="button button-outline" type="button" @click="cancel">取消</button>
         <button class="button button-accent" type="submit">
-          创建考试 <span aria-hidden="true">↗</span>
+          创建考试 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span>
         </button>
       </footer>
     </form>

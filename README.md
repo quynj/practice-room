@@ -1,72 +1,125 @@
 # 题间 · 个人刷题室
 
-基于 Vue 3、TypeScript 和 Vite 的独立静态刷题室。以平台无关的通用 JSON 契约组织题库与答案，既可载入本平台目录，也可导入用户提供的题库和答案。
+一个在浏览器中运行的静态刷题工具。整理题库、练习和模拟考试都在本机完成，无需账号或后端。
 
-> 项目源自只处理 [Pintia 答题插件](https://github.com/quynj/pintia-answer-extension) 导出数据的刷题工具。现已发展为通用刷题室：新数据遵循通用 JSON 契约，旧 Pintia 导出仍由独立适配器兼容。可用[题库转换 Skill](./plugin/skills/quynj-question-bank-converter/SKILL.md)把 Markdown、纯文本、HTML 或 PDF 文本整理为通用 JSON。
+**在线使用** · [打开刷题室](https://quynj.github.io/practice/) · [阅读使用指南](https://quynj.github.io/practice/guide/) · [查看题库转换 Skill](./plugin/skills/quynj-question-bank-converter/SKILL.md)
 
-## 代码结构
+## 截图
 
-- `src/App.vue`：应用入口，协调题库页与练习页、当前题库选择和提示信息。
-- `src/features/library/`：题库页、导入配对、合并和题库选择状态。
-- `src/features/practice/`：刷题页、作答状态和练习会话恢复。
-- `src/features/common/practice-data.ts`：题库与答案解析、题库合并和随机抽题等共享数据逻辑。
-- `src/features/practice/types.ts`：练习题、作答和会话快照类型。
-- `src/components/MarkdownContent.vue`、`src/components/CodeEditor.vue`、`src/utils/markdown.ts`：Markdown 渲染与净化、代码高亮和程序题代码编辑。
-- `src/styles/common.css`：应用共用的设计变量、布局和响应式样式。
-- `tests/`：数据解析、题库管理和练习会话测试。
+把截图放入 `docs/assets/screenshots/`，使用下面的文件名即可显示。当前留有路径占位。
 
-题库页通过组件事件把文件交给题库功能层处理，不直接解析数据。平台题库目录位于 [`public/question-banks/`](./public/question-banks/)；`catalog.json` 登记题库 JSON 和配套答案 JSON 的地址。
+![题库列表与浅色主题](./docs/assets/screenshots/library.png)
 
-当前项目没有后端 API。题库可由平台目录或用户导入，练习进度、当前题库、题号、选项与文字作答会自动保存到当前浏览器的 `localStorage`；应用状态控制在 4 MiB 以内。目录载入层、浏览器存储与练习逻辑分离，未来数据源可以提供兼容的清单和 JSON 格式。更完整的系统规格与开发约定见 [SDD](./docs/SDD.md) 和 [AGENTS.md](./AGENTS.md)。通用数据格式见[通用 JSON 契约](./docs/general-json-contract.md)，旧 Pintia 兼容说明见[Pintia 适配文档](./docs/pintia-adapters/README.md)。
+![练习题与作答状态](./docs/assets/screenshots/practice.png)
 
-用户导入以通用 JSON v1 为主；旧 Pintia JSON 仍可通过兼容适配器导入。通用题库使用 `schemaVersion: 1` 和 `kind: "question-bank"`，独立答案使用 `kind: "answers"`；混合题库文件可同时包含题库和答案。通用答案按 `questionId` 精确配对，不使用题号、文件名或题库标题兜底。通用题型包括单选、多选、判断、普通填空、程序填空、编程、SQL 编程、代码补全和主观题；代码补全使用代码编辑器并需人工核对。
+![考试结果与深色主题](./docs/assets/screenshots/exam-dark.png)
 
-## 通用 JSON Agent Skill
+## 可以做什么
 
-[`plugin/`](./plugin/) 对外提供 `quynj-question-bank-converter` Agent Skill，可把 Markdown、纯文本、HTML 或 PDF 导出的文本整理成通用题库、答案或混合 JSON。Skill 随附通用契约与题库、答案、混合三种模板，可独立安装；它只读取用户提供的文档，不访问隐藏答案或执行代码。
+- 从内置目录选择题库，也可以导入通用 JSON 或旧版 Pintia JSON。
+- 练习支持题型筛选、随机抽题、错题复习、显示或隐藏答案。
+- 模拟考试有独立草稿、可选倒计时和交卷后的逐题核对。
+- 合并多份题库，按题目 ID 去重，并保留来源题号。
+- 界面支持浅色和深色主题，可从页眉随时切换。主题选择只保存在当前页面，刷新后回到浅色。
+- 支持 Markdown、代码高亮、数学公式和多种编程语言编辑。导入的代码只作为文本展示，不会执行。
 
-通过 skills 安装：
+## 开始使用
+
+1. 打开[在线刷题室](https://quynj.github.io/practice/)。
+2. 选择内置题库，或导入题库与答案 JSON。答案会按 `questionId` 精确配对。
+3. 选择“开始刷题”或“开始考试”。需要整理个人资料时，按[Agent Skill 安装与使用指南](./docs/how-to/agent-skill.md)将 Markdown、文本、HTML 或 PDF 内容转换为通用 JSON。
+
+首次使用也可以先看[入门教程](./docs/tutorials/getting-started.md)。完整操作说明和功能参考见[在线使用指南](https://quynj.github.io/practice/guide/)，文档源文件保存在 [`docs/`](./docs/index.md)。
+
+## 题库与答案
+
+通用格式使用 `schemaVersion: 1`。题库文件的 `kind` 为 `question-bank`，答案文件的 `kind` 为 `answers`。单个混合文件也可以同时包含题目与答案。
+
+- 题目用 `id` 标识，答案通过 `questionId` 对应题目。
+- 格式错误、重复答案 ID、类型不匹配或答案 ID 无法对应时会提示错误，不按题号或文件名猜测配对。
+- 旧 Pintia 导出由单独的兼容适配器导入。
+- 导入答案可能来自用户作答或平台记录，刷题室不将其视为权威标准答案。主观题和程序题需要自行核对。
+
+查看[通用 JSON 数据契约](./docs/general-json-contract.md)和[Pintia 兼容说明](./docs/pintia-adapters/README.md)。
+
+### 安装题库转换 Skill
 
 ```bash
 npx skills add quynj/practice-room --skill quynj-question-bank-converter -y
 ```
 
+Skill 仅整理用户提供的资料，不查询隐藏答案，也不执行题目代码。
+安装步骤和可直接发给 Agent 的转换示例见[Agent Skill 安装与使用指南](./docs/how-to/agent-skill.md)。
+
+## 本地数据与隐私
+
+- 应用没有服务端 API，不会上传题库、答案或作答，也不会向外部平台提交作答。
+- 练习进度、考试草稿和可恢复的本地题库保存在当前浏览器的 `localStorage` 中。
+- 状态总量有 4 MiB 上限，空间不足时会优先保留当前题库并提示未保存的部分。
+- 浏览器存储不会跨设备同步。页脚的“清除本机数据”入口会先确认，再删除刷题室自己的练习、考试和本地题库数据，不影响同域名下的其他项目。
+- 主题选择只保存在当前页面，不写入浏览器存储。
+- 题目中的 HTTPS 图片由浏览器直接向图片主机请求。复制内容仅在用户操作后写入系统剪贴板。
+- Markdown 原始 HTML 会被禁用并净化，导入的代码只编辑和展示，不会运行。
+
+详细说明见[隐私与外部请求](./docs/explanation/privacy.md)。
+
+## 文档入口
+
+| 内容 | 适合了解什么 |
+| --- | --- |
+| [在线使用指南](https://quynj.github.io/practice/guide/) | 入门、导入、刷题、考试、存储和功能参考 |
+| [入门教程](./docs/tutorials/getting-started.md) | 完成首次导入和练习 |
+| [操作指南索引](./docs/index.md#操作指南) | 管理题库、合并、考试和恢复本地数据 |
+| [功能参考](./docs/reference/features.md) | 查找界面功能与行为边界 |
+| [通用 JSON 契约](./docs/general-json-contract.md) | 生成兼容的题库和答案文件 |
+| [系统规格 SDD](./docs/SDD.md) | 维护数据、渲染、安全与系统行为 |
+| [后续待办](./docs/TODO.md) | 查看正在处理的改进项 |
+
 ## 本地开发
 
-需要 Node.js 22.18 或更新版本。
+本地开发时，应用和使用指南分别由两个进程提供：在一个终端运行 `npm run dev`，另一个终端运行 `npm run docs:dev`。这样应用中的“使用指南”会打开本地 VitePress 页面，而不是落到应用的 SPA 回退页。只预览应用时可仅启动 `npm run dev`。仅构建文档运行 `npm run docs:build`；完整构建会将指南编译到 `dist/guide/` 并与应用一并发布。
 
-从仓库根目录运行：
+需要 Node.js 22.18 或更新版本。
 
 ```bash
 npm ci
 npm run dev
+```
+
+另开一个终端运行：
+
+```bash
+npm run docs:dev
+```
+
+提交前运行完整检查：
+
+```bash
 npm test
 npm run typecheck
 npm run build
 ```
 
-`npm run build` 将静态页面输出到 `dist/`，生产资源基路径固定为 `/practice/`。向本仓库的 `main` 分支推送源代码或部署工作流改动后，GitHub Actions 会运行测试、类型检查和构建，再只替换 [`quynj/quynj.github.io`](https://github.com/quynj/quynj.github.io) 仓库 `main` 分支中的 `practice/` 目录。在线地址为：
+开发约定见 [`AGENTS.md`](./AGENTS.md)。
 
-<https://quynj.github.io/practice/>
+### 项目结构
 
-首次部署前需要由仓库所有者完成：
+| 路径 | 职责 |
+| --- | --- |
+| `src/App.vue` | 组合题库、练习与考试页面，管理当前会话 |
+| `src/features/library/` | 题库目录、导入、配对、筛选和合并 |
+| `src/features/practice/` | 练习题组、作答、进度与会话恢复 |
+| `src/features/exam/` | 考试草稿、计时、交卷核对和结果 |
+| `src/features/import/` | 通用 JSON 解析与旧 Pintia 格式兼容 |
+| `src/features/common/` | 跨功能的数据模型和本地存储 |
+| `src/styles/` | 全站布局、颜色变量、浅色和深色主题 |
+| `public/question-banks/` | 随应用发布的题库数据和目录 |
+| `docs/` | 使用指南、格式契约和维护文档 |
 
-1. 创建一个仅能访问 `quynj/quynj.github.io` 的 fine-grained personal access token，并授予 **Contents → Read and write** 权限。
-2. 在本仓库的 **Settings → Secrets and variables → Actions** 中添加名为 `QUYNJ_GITHUB_IO_TOKEN` 的仓库 secret，值为上述 token。
-3. 在 `quynj/quynj.github.io` 的 **Settings → Pages** 中确认发布来源为 `main` 分支根目录。该仓库的主站工作流会保留 `practice/` 子目录，因此无需为刷题室另建 Pages 站点。
+视图层通过事件表达用户操作。数据解析、答案配对、题库合并和持久化逻辑由功能模块处理。
 
-本仓库原有的 GitHub Pages 发布已停用；如不希望旧地址继续可访问，在合并改动后到本仓库 **Settings → Pages** 取消发布旧站点。
+## 发布方式
 
-## 文档
+生产构建的应用基路径为 `/practice/`。应用、题库、指南、构建依赖或部署工作流变更推送到本仓库 `main` 分支后，GitHub Actions 会运行测试、类型检查和构建，并将刷题室同步到 [`quynj.github.io`](https://github.com/quynj/quynj.github.io) 仓库的 `practice/` 目录。仅 README、测试或设计说明变更不会触发网站同步。使用指南发布在 `/practice/guide/`。
 
-详细的入门、操作、功能参考和产品说明已整理到[项目文档首页](./docs/index.md)：
-
-- [入门教程](./docs/tutorials/getting-started.md)
-- [操作指南](./docs/how-to/import-data.md)
-- [功能清单](./docs/reference/features.md)
-- [通用 JSON 数据契约](./docs/general-json-contract.md)
-- [隐私与外部请求](./docs/explanation/privacy.md)
-
-系统行为与维护基准见 [SDD](./docs/SDD.md)。
-
-题库页顶部提供“使用指南”入口，直达本仓库的文档首页；标题区同时说明本地处理边界，并提示先用 `quynj-question-bank-converter` Skill 将文档转换为通用 JSON，再导入刷题室。
+首次配置需要在本仓库 Actions secrets 添加 `QUYNJ_GITHUB_IO_TOKEN`，授予该令牌对目标仓库 **Contents** 的读写权限，并确认目标仓库 Pages 从 `main` 分支根目录发布。完整的系统与发布约束见 [SDD](./docs/SDD.md)。

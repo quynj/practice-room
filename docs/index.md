@@ -12,6 +12,7 @@
 ## 操作指南
 
 - [导入题库和答案](./how-to/import-data.md)
+- [用 Agent 整理自己的题库](./how-to/agent-skill.md)
 - [管理题库列表](./how-to/manage-library.md)
 - [进行刷题与复习](./how-to/practice.md)
 - [创建和完成考试](./how-to/exam.md)
@@ -36,5 +37,6 @@
 ## 维护者入口
 
 - [系统规格说明 SDD](./SDD.md)：行为、数据、安全与维护基准。
+- [改进事项记录 TODO](https://github.com/quynj/practice-room/issues)：在仓库中查看和跟踪改进事项。
 - [Agent 开发约定](../AGENTS.md)：仓库内的代码和文档约定。
 - [平台题库目录说明](../public/question-banks/README.md)：目录清单与静态题库数据。

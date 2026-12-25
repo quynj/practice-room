@@ -216,7 +216,7 @@ function syncFullscreenState(): void {
       <div class="code-block-tools">
         <span class="code-block-status" role="status" aria-live="polite">{{ statusMessage }}</span>
         <button class="code-block-button" type="button" aria-label="复制代码" title="复制代码" @click="copyCode">
-          <span aria-hidden="true">⧉</span><span>{{ copyLabel }}</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="1.5" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg></span><span>{{ copyLabel }}</span>
         </button>
         <button
           class="code-block-button"
@@ -232,7 +232,7 @@ function syncFullscreenState(): void {
           :aria-label="isFullscreen ? '退出代码全屏' : '全屏显示代码'"
           :title="isFullscreen ? '退出代码全屏' : '全屏显示代码'"
           @click="toggleFullscreen"
-        ><span aria-hidden="true">⛶</span><span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span></button>
+        ><span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M3 3l6 6M16 3h5v5m0-5-6 6M3 16v5h5m-5 0 6-6m7 6h5v-5m0 5-6-6" /></svg></span><span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span></button>
       </div>
     </div>
     <div v-if="formatPanelOpen" class="code-block-format-panel" role="group" aria-label="代码格式设置">

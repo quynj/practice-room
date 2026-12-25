@@ -1,21 +1,48 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  PRACTICE_BANKS_STORAGE_KEY,
   PRACTICE_STORAGE_KEY,
+  PRACTICE_SESSION_STORAGE_KEY,
+  capturePracticeStorageValues,
+  isPracticeStorageEventKey,
+  practiceStorageValuesMatch,
   readStoredPracticeState,
+  removeStoredPracticeData,
+  saveStoredImportedBanks,
+  saveStoredPracticeSession,
   saveStoredPracticeState
 } from '../src/features/common/practice-storage.ts'
 
 function memoryStorage() {
   const values = new Map()
+  const writes = new Map()
+  const failedWrites = new Set()
+  const failedRemovals = new Set()
   return {
+    values,
+    writes,
+    failedWrites,
+    failedRemovals,
     getItem(key) {
       return values.get(key) ?? null
     },
     setItem(key, value) {
+      if (failedWrites.has(key)) throw new Error('storage write rejected')
       values.set(key, value)
+      writes.set(key, (writes.get(key) ?? 0) + 1)
+    },
+    removeItem(key) {
+      if (failedRemovals.has(key)) throw new Error('storage removal rejected')
+      values.delete(key)
     }
   }
+}
+
+function totalStoredBytes(storage) {
+  return [PRACTICE_SESSION_STORAGE_KEY, PRACTICE_BANKS_STORAGE_KEY]
+    .map((key) => storage.getItem(key) ?? '')
+    .reduce((sum, value) => sum + new TextEncoder().encode(value).byteLength, 0)
 }
 
 function storedBank(key, title, questionText = '题目') {
@@ -89,6 +116,9 @@ test('saves and restores the current bank, position, and responses', () => {
   assert.equal(restored?.screen, 'practice')
   assert.deepEqual(restored?.sessions['bank-0'].responses, [['id:bank-0-question', 'B']])
   assert.equal(restored?.importedBanks[0].bank.title, '本地题库')
+  assert.equal(JSON.parse(storage.getItem(PRACTICE_SESSION_STORAGE_KEY)).version, 2)
+  assert.equal(JSON.parse(storage.getItem(PRACTICE_BANKS_STORAGE_KEY)).importedBanks.length, 1)
+  assert.equal('importedBanks' in JSON.parse(storage.getItem(PRACTICE_SESSION_STORAGE_KEY)), false)
 })
 
 test('round-trips a general-format stored bank', () => {
@@ -130,7 +160,7 @@ test('round-trips a general-format stored bank', () => {
   assert.deepEqual(restored?.importedBanks[0].pairing, { format: 'general' })
 })
 
-test('migrates saved question fields without discarding existing progress', () => {
+test('migrates v1 state and saved question fields without discarding progress or banks', () => {
   const storage = memoryStorage()
   const state = storedState([storedBank('bank-0', '旧版题库')])
   const legacyQuestion = state.importedBanks[0].bank.questions[0]
@@ -153,6 +183,27 @@ test('migrates saved question fields without discarding existing progress', () =
   assert.equal(restored?.importedBanks[0].answers[0][1].status, 'accepted')
   assert.equal(restored?.importedBanks[0].pairing.format, 'pintia')
   assert.equal(restored?.importedBanks[0].pairing.problemSetId, 'bank-0-set')
+
+  const migration = saveStoredPracticeState(storage, restored)
+  const afterMigration = readStoredPracticeState(storage)
+  assert.equal(migration.status, 'saved')
+  assert.equal(afterMigration?.sessions['bank-0'].responses[0][1], 'B')
+  assert.equal(afterMigration?.importedBanks[0].bank.title, '旧版题库')
+  assert.equal('screen' in JSON.parse(storage.getItem(PRACTICE_STORAGE_KEY)), false)
+})
+
+test('restores a bank-only record when migration ended before writing the session key', () => {
+  const storage = memoryStorage()
+  const state = storedState([storedBank('bank-0', '迁移中的本地题库')])
+
+  assert.equal(saveStoredImportedBanks(storage, state).status, 'saved')
+  assert.equal(storage.getItem(PRACTICE_SESSION_STORAGE_KEY), null)
+
+  const restored = readStoredPracticeState(storage)
+  assert.equal(restored?.screen, 'library')
+  assert.equal(restored?.activeBankKey, null)
+  assert.deepEqual(restored?.sessions, {})
+  assert.equal(restored?.importedBanks[0].bank.title, '迁移中的本地题库')
 })
 
 test('ignores corrupted browser state instead of hydrating malformed data', () => {
@@ -161,6 +212,8 @@ test('ignores corrupted browser state instead of hydrating malformed data', () =
   assert.equal(readStoredPracticeState(storage), null)
 
   storage.setItem(PRACTICE_STORAGE_KEY, '{not-json')
+  assert.equal(readStoredPracticeState(storage), null)
+  storage.setItem(PRACTICE_SESSION_STORAGE_KEY, '{not-json')
   assert.equal(readStoredPracticeState(storage), null)
 })
 
@@ -179,14 +232,38 @@ test('keeps the active imported bank first and omits large banks before exceedin
   assert.equal(result.status, 'partial')
   assert.deepEqual(restored?.importedBanks.map((bank) => bank.key), ['bank-1'])
   assert.deepEqual(result.omittedBankKeys, ['bank-0'])
-  assert.ok(new TextEncoder().encode(storage.getItem(PRACTICE_STORAGE_KEY)).byteLength <= 3500)
+  assert.ok(totalStoredBytes(storage) <= 3500)
+})
+
+test('makes room for changed progress by partially saving bank snapshots at the combined limit', () => {
+  const storage = memoryStorage()
+  const initial = storedState([storedBank('bank-0', '当前题库', '题目'.repeat(250))])
+  assert.equal(saveStoredPracticeState(storage, initial, 3200).status, 'saved')
+  const updated = {
+    ...initial,
+    sessions: {
+      ...initial.sessions,
+      'bank-0': {
+        ...initial.sessions['bank-0'],
+        responses: [['id:bank-0-question', '改'.repeat(600)]]
+      }
+    }
+  }
+
+  const result = saveStoredPracticeState(storage, updated, 3200)
+  const restored = readStoredPracticeState(storage)
+
+  assert.equal(result.status, 'partial')
+  assert.equal(restored?.sessions['bank-0'].responses[0][1], '改'.repeat(600))
+  assert.deepEqual(restored?.importedBanks, [])
 })
 
 test('reports a failed save without replacing a previously valid snapshot', () => {
   const storage = memoryStorage()
   const valid = storedState()
   saveStoredPracticeState(storage, valid)
-  const before = storage.getItem(PRACTICE_STORAGE_KEY)
+  const beforeSession = storage.getItem(PRACTICE_SESSION_STORAGE_KEY)
+  const beforeBanks = storage.getItem(PRACTICE_BANKS_STORAGE_KEY)
 
   const result = saveStoredPracticeState(storage, {
     ...valid,
@@ -200,7 +277,8 @@ test('reports a failed save without replacing a previously valid snapshot', () =
   }, 1000)
 
   assert.equal(result.status, 'failed')
-  assert.equal(storage.getItem(PRACTICE_STORAGE_KEY), before)
+  assert.equal(storage.getItem(PRACTICE_SESSION_STORAGE_KEY), beforeSession)
+  assert.equal(storage.getItem(PRACTICE_BANKS_STORAGE_KEY), beforeBanks)
 })
 
 test('persists an exam draft and submitted result without changing practice sessions', () => {
@@ -249,4 +327,104 @@ test('rejects malformed exam sessions while still reading older states without t
     }
   }))
   assert.equal(readStoredPracticeState(storage), null)
+})
+
+test('skips unchanged session and bank writes', () => {
+  const storage = memoryStorage()
+  const state = storedState([storedBank('bank-0', '不变的本地题库')])
+  saveStoredPracticeState(storage, state)
+  const sessionWrites = storage.writes.get(PRACTICE_SESSION_STORAGE_KEY)
+  const bankWrites = storage.writes.get(PRACTICE_BANKS_STORAGE_KEY)
+
+  assert.equal(saveStoredPracticeSession(storage, {
+    screen: state.screen,
+    activeBankKey: state.activeBankKey,
+    sessions: state.sessions
+  }).status, 'saved')
+  assert.equal(saveStoredImportedBanks(storage, state).status, 'saved')
+  assert.equal(storage.writes.get(PRACTICE_SESSION_STORAGE_KEY), sessionWrites)
+  assert.equal(storage.writes.get(PRACTICE_BANKS_STORAGE_KEY), bankWrites)
+})
+
+test('does not reserialize an unchanged bank snapshot while saving session progress', () => {
+  const storage = memoryStorage()
+  const state = storedState([storedBank('bank-0', '大型题库', '题干'.repeat(5000))])
+  saveStoredPracticeState(storage, state)
+  const originalStringify = JSON.stringify
+  let serializedBankRecords = 0
+  JSON.stringify = function (value, replacer, space) {
+    if (value && typeof value === 'object' && 'importedBanks' in value) {
+      serializedBankRecords += 1
+    }
+    return originalStringify.call(this, value, replacer, space)
+  }
+
+  try {
+    saveStoredPracticeSession(storage, {
+      screen: 'practice',
+      activeBankKey: 'bank-0',
+      sessions: {
+        'bank-0': {
+          ...state.sessions['bank-0'],
+          responses: [['id:bank-0-question', '作答有变化']]
+        }
+      }
+    })
+  } finally {
+    JSON.stringify = originalStringify
+  }
+
+  assert.equal(serializedBankRecords, 0)
+})
+
+test('preserves the previous bank snapshot when replacing it fails', () => {
+  const storage = memoryStorage()
+  const initial = storedState([storedBank('bank-0', '上一份有效题库')])
+  saveStoredPracticeState(storage, initial)
+  const previous = storage.getItem(PRACTICE_BANKS_STORAGE_KEY)
+  storage.failedWrites.add(PRACTICE_BANKS_STORAGE_KEY)
+
+  const result = saveStoredImportedBanks(storage, {
+    ...initial,
+    importedBanks: [storedBank('bank-0', '新题库')]
+  })
+
+  assert.equal(result.status, 'failed')
+  assert.equal(storage.getItem(PRACTICE_BANKS_STORAGE_KEY), previous)
+})
+
+test('clears only the session and imported-bank keys', () => {
+  const storage = memoryStorage()
+  storage.setItem(PRACTICE_SESSION_STORAGE_KEY, 'session')
+  storage.setItem(PRACTICE_BANKS_STORAGE_KEY, 'banks')
+  storage.setItem('another-project:data', 'keep')
+
+  assert.deepEqual(removeStoredPracticeData(storage), [])
+  assert.equal(storage.getItem(PRACTICE_SESSION_STORAGE_KEY), null)
+  assert.equal(storage.getItem(PRACTICE_BANKS_STORAGE_KEY), null)
+  assert.equal(storage.getItem('another-project:data'), 'keep')
+})
+
+test('detects changes to either app key and recognizes whole-origin clear events', () => {
+  const storage = memoryStorage()
+  const initial = capturePracticeStorageValues(storage)
+  assert.equal(practiceStorageValuesMatch(storage, initial), true)
+  assert.equal(isPracticeStorageEventKey(PRACTICE_SESSION_STORAGE_KEY), true)
+  assert.equal(isPracticeStorageEventKey(PRACTICE_BANKS_STORAGE_KEY), true)
+  assert.equal(isPracticeStorageEventKey(null), true)
+  assert.equal(isPracticeStorageEventKey('another-project:data'), false)
+
+  storage.setItem(PRACTICE_BANKS_STORAGE_KEY, 'replaced')
+  assert.equal(practiceStorageValuesMatch(storage, initial), false)
+})
+
+test('attempts to remove both app keys when one removal fails', () => {
+  const storage = memoryStorage()
+  storage.setItem(PRACTICE_SESSION_STORAGE_KEY, 'session')
+  storage.setItem(PRACTICE_BANKS_STORAGE_KEY, 'banks')
+  storage.failedRemovals.add(PRACTICE_SESSION_STORAGE_KEY)
+
+  assert.deepEqual(removeStoredPracticeData(storage), [PRACTICE_SESSION_STORAGE_KEY])
+  assert.equal(storage.getItem(PRACTICE_SESSION_STORAGE_KEY), 'session')
+  assert.equal(storage.getItem(PRACTICE_BANKS_STORAGE_KEY), null)
 })

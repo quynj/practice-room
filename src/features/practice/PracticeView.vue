@@ -244,7 +244,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
         @click="settingsExpanded = !settingsExpanded"
       >
         <span>组题设置</span>
-        <i class="settings-chevron" aria-hidden="true">⌄</i>
+        <i class="settings-chevron" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></i>
       </button>
       <div class="toolbar-actions">
         <button
@@ -264,7 +264,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
           :aria-label="previewMode === 'single' ? '切换到全题总览' : '切换到单题专注'"
           @click="previewMode === 'single' ? showAllQuestions() : (previewMode = 'single')"
         >
-          <span aria-hidden="true">{{ previewMode === 'single' ? '▤' : '▣' }}</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path v-if="previewMode === 'single'" d="M4 6h2m4 0h10M4 12h2m4 0h10M4 18h2m4 0h10" /><g v-else><rect x="4" y="4" width="7" height="7" rx="1" /><rect x="13" y="4" width="7" height="7" rx="1" /><rect x="4" y="13" width="7" height="7" rx="1" /><rect x="13" y="13" width="7" height="7" rx="1" /></g></svg>
           <span class="control-label">{{ previewMode === 'single' ? '全题总览' : '单题专注' }}</span>
         </button>
         <button
@@ -277,7 +277,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
           @click="toggleStudyMode"
         ><span class="study-mode-indicator" aria-hidden="true" /><span class="control-label">背题模式</span></button>
         <button class="icon-button shuffle-button" type="button" :disabled="!hasQuestions" @click="toggleShuffle">
-          <span aria-hidden="true">⤨</span><span class="control-label">{{ isShuffled ? '恢复顺序' : '打乱顺序' }}</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3c4 0 8 10 12 10h3m-3-3 3 3-3 3M3 17h3c1.7 0 3.2-1.6 4.5-3.5M14.5 10.5C15.7 8.7 16.9 7 18 7h3m-3-3 3 3-3 3" /></svg></span><span class="control-label">{{ isShuffled ? '恢复顺序' : '打乱顺序' }}</span>
         </button>
         <button
           class="icon-button redo-set-control"
@@ -286,7 +286,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
           aria-label="重做本题集"
           title="重做本题集"
           @click="redoActiveSet"
-        ><span aria-hidden="true">↻</span></button>
+        ><span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M20 12a8 8 0 1 1-2.34-5.66L20 9" /></svg></span></button>
       </div>
     </div>
 
@@ -311,9 +311,9 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
           <input id="question-count" v-model.number="requestedCount" type="number" min="1" :max="bank?.questions.length ?? 1" inputmode="numeric" :disabled="!bank">
           <span>道</span>
         </div>
-        <button class="button button-dark" type="button" :disabled="!bank" @click="() => generateSet()">生成随机题组 <span aria-hidden="true">↗</span></button>
+        <button class="button button-dark" type="button" :disabled="!bank" @click="() => generateSet()">生成随机题组 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
         <button class="button button-outline wrong-set-button" type="button" :disabled="!bank" @click="() => generateSet(true)">
-          生成错题题组 <small v-if="bank">({{ wrongQuestionCount }})</small> <span aria-hidden="true">↗</span>
+          生成错题题组 <small v-if="bank">({{ wrongQuestionCount }})</small> <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span>
         </button>
       </section>
     </aside>
@@ -448,7 +448,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
                 type="button"
                 :disabled="!canSubmitQuestion(question)"
                 @click="submitPracticeAnswer(question)"
-              >{{ submitActionLabel(question) }} <span aria-hidden="true">↗</span></button>
+              >{{ submitActionLabel(question) }} <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
             </div>
 
             <section
@@ -457,7 +457,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
               :class="`feedback-${feedbackFor(question)?.status}`"
               role="status"
             >
-              <span class="response-feedback-symbol" aria-hidden="true">{{ feedbackFor(question)?.symbol }}</span>
+              <span class="response-feedback-symbol" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g v-if="feedbackFor(question)?.status === 'correct'"><path d="m5 12 4 4L19 6" /></g><g v-else-if="feedbackFor(question)?.status === 'wrong'"><path d="m18 6-12 12M6 6l12 12" /></g><g v-else-if="feedbackFor(question)?.status === 'partial'"><path d="M12 4.5a7.5 7.5 0 0 0 0 15V4.5Z" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="7.5" /></g><g v-else-if="feedbackFor(question)?.status === 'unjudged'"><path d="M9.2 9a2.9 2.9 0 1 1 5.1 1.9c-1.1 1.1-2.3 1.7-2.3 3.6M12 18h.01" /></g><g v-else-if="feedbackFor(question)?.status === 'manual'"><path d="M7 4h8l4 4v12H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 0v5h4M9 15l4.8-4.8 2 2L11 17H9v-2Z" /></g></svg></span>
               <span>
                 <strong>{{ feedbackFor(question)?.label }}</strong>
                 <small v-if="feedbackFor(question)?.detail">{{ feedbackFor(question)?.detail }}</small>
@@ -485,7 +485,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
               :aria-expanded="isAnswerVisible(question)"
               @click="toggleAnswerVisibility(question)"
             >{{ isAnswerVisible(question) ? '隐藏答案' : '显示答案' }}</button>
-            <button class="review-question-button" type="button" @click="reviewQuestion(index)">单题专注 <span aria-hidden="true">↗</span></button>
+            <button class="review-question-button" type="button" @click="reviewQuestion(index)">单题专注 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
           </div>
         </article>
       </section>
@@ -629,7 +629,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
               :disabled="!canSubmitAnswer"
               @click="submitPracticeAnswer(currentQuestion)"
             >
-              {{ submitActionLabel(currentQuestion) }} <span aria-hidden="true">↗</span>
+              {{ submitActionLabel(currentQuestion) }} <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span>
             </button>
           </div>
 
@@ -639,7 +639,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
             :class="`feedback-${feedbackFor(currentQuestion)?.status}`"
             role="status"
           >
-            <span class="response-feedback-symbol" aria-hidden="true">{{ feedbackFor(currentQuestion)?.symbol }}</span>
+            <span class="response-feedback-symbol" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g v-if="feedbackFor(currentQuestion)?.status === 'correct'"><path d="m5 12 4 4L19 6" /></g><g v-else-if="feedbackFor(currentQuestion)?.status === 'wrong'"><path d="m18 6-12 12M6 6l12 12" /></g><g v-else-if="feedbackFor(currentQuestion)?.status === 'partial'"><path d="M12 4.5a7.5 7.5 0 0 0 0 15V4.5Z" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="7.5" /></g><g v-else-if="feedbackFor(currentQuestion)?.status === 'unjudged'"><path d="M9.2 9a2.9 2.9 0 1 1 5.1 1.9c-1.1 1.1-2.3 1.7-2.3 3.6M12 18h.01" /></g><g v-else-if="feedbackFor(currentQuestion)?.status === 'manual'"><path d="M7 4h8l4 4v12H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 0v5h4M9 15l4.8-4.8 2 2L11 17H9v-2Z" /></g></svg></span>
             <span>
               <strong>{{ feedbackFor(currentQuestion)?.label }}</strong>
               <small v-if="feedbackFor(currentQuestion)?.detail">{{ feedbackFor(currentQuestion)?.detail }}</small>
@@ -676,7 +676,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
 
       <nav class="question-navigation" aria-label="题目导航">
         <button class="nav-button" type="button" :disabled="position === 0 || !hasQuestions" @click="moveQuestion(-1)">
-          <span aria-hidden="true">←</span> 上一题
+          <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7" /></svg></span> 上一题
         </button>
         <div class="nav-center" aria-hidden="true"><span /><i /><span /></div>
         <button
@@ -684,7 +684,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
           type="button"
           :disabled="position >= activeQuestions.length - 1 || !hasQuestions"
           @click="moveQuestion(1)"
-        >下一题 <span aria-hidden="true">→</span></button>
+        >下一题 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
       </nav>
       </template>
     </section>
@@ -701,7 +701,7 @@ async function copyQuestion(question: PracticeQuestion): Promise<void> {
         <div>
           <h2 id="progress-dialog-title">本轮做题进度</h2>
         </div>
-        <button class="progress-dialog-close" type="button" aria-label="关闭进度窗口" @click="closeProgressDialog">×</button>
+        <button class="progress-dialog-close" type="button" aria-label="关闭进度窗口" @click="closeProgressDialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12" /></svg></button>
       </header>
       <div class="overview-progress">
         <span>已完成 <strong>{{ answeredQuestionCount }}</strong> / {{ activeQuestions.length }}</span>

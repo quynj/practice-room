@@ -329,7 +329,7 @@ function confirmSubmit(): void {
           class="button button-accent exam-submit-button"
           type="button"
           @click="openSubmitDialog"
-        >交卷 <span aria-hidden="true">↗</span></button>
+        >交卷 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
       </div>
     </header>
 
@@ -349,7 +349,7 @@ function confirmSubmit(): void {
         </span>
       </div>
       <button class="button button-outline exam-retake-button" type="button" @click="emit('retake')">
-        用新时长重新考试 <span aria-hidden="true">↗</span>
+        用新时长重新考试 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span>
       </button>
     </section>
     <p v-else class="exam-autosave-note" role="status">
@@ -491,7 +491,7 @@ function confirmSubmit(): void {
           :class="`exam-evaluation-${currentEvaluation}`"
           role="status"
         >
-          <span aria-hidden="true">{{ evaluationSymbols[currentEvaluation] }}</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g v-if="evaluationSymbols[currentEvaluation] === '✓'"><path d="m5 12 4 4L19 6" /></g><g v-else-if="evaluationSymbols[currentEvaluation] === '×'"><path d="m18 6-12 12M6 6l12 12" /></g><g v-else-if="evaluationSymbols[currentEvaluation] === '◐'"><path d="M12 4.5a7.5 7.5 0 0 0 0 15V4.5Z" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="7.5" /></g><g v-else-if="evaluationSymbols[currentEvaluation] === '○'"><circle cx="12" cy="12" r="7.5" /></g><g v-else-if="evaluationSymbols[currentEvaluation] === '?'"><path d="M9.2 9a2.9 2.9 0 1 1 5.1 1.9c-1.1 1.1-2.3 1.7-2.3 3.6M12 18h.01" /></g><g v-else-if="evaluationSymbols[currentEvaluation] === '文'"><path d="M7 4h8l4 4v12H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 0v5h4M9 15l4.8-4.8 2 2L11 17H9v-2Z" /></g></svg></span>
           <strong>{{ evaluationLabels[currentEvaluation] }}</strong>
         </section>
 
@@ -570,7 +570,7 @@ function confirmSubmit(): void {
         type="button"
         :disabled="!activeSession || activeSession.position === 0"
         @click="moveQuestion(-1)"
-      ><span aria-hidden="true">←</span> 上一题</button>
+      ><span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7" /></svg></span> 上一题</button>
       <span class="exam-navigation-position">
         {{ String((activeSession?.position ?? 0) + 1).padStart(2, '0') }} /
         {{ String(totalQuestionCount).padStart(2, '0') }}
@@ -580,7 +580,7 @@ function confirmSubmit(): void {
         type="button"
         :disabled="!activeSession || activeSession.position >= totalQuestionCount - 1"
         @click="moveQuestion(1)"
-      >下一题 <span aria-hidden="true">→</span></button>
+      >下一题 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
     </nav>
   </section>
 
@@ -588,10 +588,9 @@ function confirmSubmit(): void {
     <div class="progress-dialog-content">
       <header class="progress-dialog-heading">
         <div>
-          <p class="section-kicker">{{ isSubmitted ? 'REVIEW MAP' : 'ANSWER MAP' }}</p>
           <h2 id="exam-palette-title">{{ isSubmitted ? '核对题目导航' : '考试作答导航' }}</h2>
         </div>
-        <button class="progress-dialog-close" type="button" aria-label="关闭题目导航" @click="closePalette">×</button>
+        <button class="progress-dialog-close" type="button" aria-label="关闭题目导航" @click="closePalette"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12" /></svg></button>
       </header>
       <p class="exam-palette-note">
         {{ isSubmitted ? '按状态查看本次考试的作答。' : `已完成 ${answeredQuestionCount} 题，还有 ${unansweredCount} 题未作答。` }}
@@ -629,7 +628,7 @@ function confirmSubmit(): void {
               class="exam-group-jump"
               type="button"
               @click="goToGroupAction(group)"
-            >{{ groupActionLabel(group) }} <span aria-hidden="true">↗</span></button>
+            >{{ groupActionLabel(group) }} <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
           </header>
           <nav class="question-number-grid exam-palette-grid" :aria-label="`${typeLabel(group.type)}题号导航`">
             <button
@@ -661,10 +660,9 @@ function confirmSubmit(): void {
     <div class="progress-dialog-content">
       <header class="progress-dialog-heading">
         <div>
-          <p class="section-kicker">SUBMIT EXAM</p>
           <h2 id="exam-submit-title">确认交卷？</h2>
         </div>
-        <button class="progress-dialog-close" type="button" aria-label="关闭交卷确认" @click="closeSubmitDialog">×</button>
+        <button class="progress-dialog-close" type="button" aria-label="关闭交卷确认" @click="closeSubmitDialog"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12" /></svg></button>
       </header>
       <p v-if="unansweredCount > 0" class="exam-submit-warning">
         还有 <strong>{{ unansweredCount }}</strong> 题未作答。交卷后会锁定全部作答并显示核对结果。
@@ -675,7 +673,7 @@ function confirmSubmit(): void {
       <div class="exam-submit-actions">
         <button class="button button-outline" type="button" @click="closeSubmitDialog">继续检查</button>
         <button class="button button-accent" type="button" @click="confirmSubmit">
-          确认交卷 <span aria-hidden="true">↗</span>
+          确认交卷 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span>
         </button>
       </div>
     </div>

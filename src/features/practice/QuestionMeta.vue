@@ -33,13 +33,13 @@ const scoreLabel = computed(() =>
         :href="question.sourceUrl"
         target="_blank"
         rel="noopener noreferrer"
-      >原题集 <span aria-hidden="true">↗</span></a>
+      >原题集 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5 10 14M5 8v11h11v-4" /></svg></span></a>
     </div>
     <button
       class="copy-question-button"
       type="button"
       aria-label="复制题干和选项"
       @click="$emit('copy', question)"
-    ><span aria-hidden="true">⧉</span>复制</button>
+    ><span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="1.5" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg></span>复制</button>
   </div>
 </template>

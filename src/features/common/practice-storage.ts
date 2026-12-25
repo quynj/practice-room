@@ -7,7 +7,14 @@ import type {
   QuestionType
 } from './practice-data.ts'
 
+/** Legacy v1 key retained as the independent imported-bank snapshot slot. */
 export const PRACTICE_STORAGE_KEY = 'pintia-practice-room:state:v1'
+export const PRACTICE_BANKS_STORAGE_KEY = PRACTICE_STORAGE_KEY
+export const PRACTICE_SESSION_STORAGE_KEY = 'pintia-practice-room:session:v2'
+export const PRACTICE_STORAGE_KEYS = [
+  PRACTICE_SESSION_STORAGE_KEY,
+  PRACTICE_BANKS_STORAGE_KEY
+] as const
 export const PRACTICE_STORAGE_LIMIT_BYTES = 4 * 1024 * 1024
 
 export type StoredPracticeResponse = string | string[]
@@ -54,7 +61,29 @@ export type StoredPracticeState = {
   importedBanks: StoredBankSnapshot[]
 }
 
+export type StoredPracticeSessionState = Omit<StoredPracticeState, 'importedBanks' | 'version'>
+
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
+export type RemovableStorageLike = StorageLike & Pick<Storage, 'removeItem'>
+export type PracticeStorageValues = Array<string | null>
+
+export function capturePracticeStorageValues(storage: StorageLike): PracticeStorageValues {
+  return PRACTICE_STORAGE_KEYS.map((key) => storage.getItem(key))
+}
+
+export function practiceStorageValuesMatch(
+  storage: StorageLike,
+  expected: readonly (string | null)[]
+): boolean {
+  const current = capturePracticeStorageValues(storage)
+  return current.length === expected.length
+    && current.every((value, index) => value === expected[index])
+}
+
+export function isPracticeStorageEventKey(key: string | null): boolean {
+  return key === null
+    || PRACTICE_STORAGE_KEYS.includes(key as typeof PRACTICE_STORAGE_KEYS[number])
+}
 
 export type SavePracticeStateResult = {
   status: 'saved' | 'partial' | 'failed'
@@ -370,92 +399,234 @@ function migrateStoredPracticeState(value: unknown): unknown {
   }
 }
 
-export function readStoredPracticeState(
-  storage: StorageLike,
-  key = PRACTICE_STORAGE_KEY
-): StoredPracticeState | null {
+type StoredPracticeSessionRecord = StoredPracticeSessionState & { version: 2 }
+type StoredBankRecord = { version: 1; importedBanks: StoredBankSnapshot[] }
+
+function parseJson(value: string | null): unknown {
+  if (!value) return null
   try {
-    const raw = storage.getItem(key)
-    if (!raw) return null
-    const parsed: unknown = JSON.parse(raw)
-    const migrated = migrateStoredPracticeState(parsed)
-    return isStoredPracticeState(migrated) ? migrated : null
+    return JSON.parse(value) as unknown
   } catch {
     return null
   }
+}
+
+function isStoredPracticeSessionRecord(value: unknown): value is StoredPracticeSessionRecord {
+  if (!isRecord(value) || value.version !== 2) return false
+  const legacyShape = { ...value, version: 1, importedBanks: [] }
+  return isStoredPracticeState(legacyShape)
+}
+
+function isStoredBankRecord(value: unknown): value is StoredBankRecord {
+  return isRecord(value)
+    && value.version === 1
+    && !('screen' in value)
+    && Array.isArray(value.importedBanks)
+    && value.importedBanks.every(isStoredBankSnapshot)
+}
+
+function migratedLegacyState(value: unknown): StoredPracticeState | null {
+  const migrated = migrateStoredPracticeState(value)
+  return isStoredPracticeState(migrated) ? migrated : null
+}
+
+function storedBankSnapshots(value: unknown): StoredBankSnapshot[] | null {
+  if (isStoredBankRecord(value)) return value.importedBanks
+  const legacy = migratedLegacyState(value)
+  return legacy?.importedBanks ?? null
+}
+
+function sessionRecord(state: StoredPracticeSessionState): StoredPracticeSessionRecord {
+  return { version: 2, ...state }
+}
+
+function bankRecord(importedBanks: StoredBankSnapshot[]): StoredBankRecord {
+  return { version: 1, importedBanks }
 }
 
 function serializedBytes(value: string): number {
   return new TextEncoder().encode(value).byteLength
 }
 
-function stateWithinLimit(state: StoredPracticeState, limitBytes: number): string | null {
-  const serialized = JSON.stringify(state)
-  return serializedBytes(serialized) <= limitBytes ? serialized : null
+function saveIfChanged(storage: StorageLike, key: string, serialized: string): boolean {
+  if (storage.getItem(key) === serialized) return false
+  storage.setItem(key, serialized)
+  return true
 }
 
-export function saveStoredPracticeState(
+function getSessionFields(state: StoredPracticeState): StoredPracticeSessionState {
+  const { version: _version, importedBanks: _importedBanks, ...session } = state
+  return session
+}
+
+export function readStoredPracticeState(storage: StorageLike): StoredPracticeState | null {
+  try {
+    const storedSession = parseJson(storage.getItem(PRACTICE_SESSION_STORAGE_KEY))
+    const legacyOrBanks = parseJson(storage.getItem(PRACTICE_BANKS_STORAGE_KEY))
+    if (isStoredPracticeSessionRecord(storedSession)) {
+      const importedBanks = storedBankSnapshots(legacyOrBanks) ?? []
+      return {
+        version: 1,
+        screen: storedSession.screen,
+        activeBankKey: storedSession.activeBankKey,
+        sessions: storedSession.sessions,
+        examSessions: storedSession.examSessions,
+        importedBanks
+      }
+    }
+    if (isStoredBankRecord(legacyOrBanks)) {
+      return {
+        version: 1,
+        screen: 'library',
+        activeBankKey: null,
+        sessions: {},
+        importedBanks: legacyOrBanks.importedBanks
+      }
+    }
+    return migratedLegacyState(legacyOrBanks)
+  } catch {
+    return null
+  }
+}
+
+export function hasLegacyStoredPracticeState(storage: StorageLike): boolean {
+  try {
+    return migratedLegacyState(parseJson(storage.getItem(PRACTICE_BANKS_STORAGE_KEY))) !== null
+  } catch {
+    return false
+  }
+}
+
+function existingBankRecordBytes(storage: StorageLike): number {
+  const raw = storage.getItem(PRACTICE_BANKS_STORAGE_KEY)
+  if (raw === null) return 0
+  if (raw.startsWith('{"version":1,"importedBanks":')) return serializedBytes(raw)
+  const parsed = parseJson(raw)
+  const snapshots = storedBankSnapshots(parsed)
+  if (snapshots === null) return serializedBytes(raw)
+  return serializedBytes(JSON.stringify(bankRecord(snapshots)))
+}
+
+function failedSave(bytes: number, omittedBankKeys: string[] = []): SavePracticeStateResult {
+  return {
+    status: 'failed',
+    message: '浏览器拒绝写入本地记录，可能是存储空间已满或禁用了站点存储。最新修改尚未保存。',
+    bytes,
+    omittedBankKeys
+  }
+}
+
+export function saveStoredPracticeSession(
   storage: StorageLike,
-  state: StoredPracticeState,
-  limitBytes = PRACTICE_STORAGE_LIMIT_BYTES,
-  key = PRACTICE_STORAGE_KEY
+  state: StoredPracticeSessionState,
+  limitBytes = PRACTICE_STORAGE_LIMIT_BYTES
 ): SavePracticeStateResult {
-  const baseState: StoredPracticeState = { ...state, importedBanks: [] }
-  const baseSerialized = stateWithinLimit(baseState, limitBytes)
-  if (!baseSerialized) {
+  const serialized = JSON.stringify(sessionRecord(state))
+  let totalBytes = serializedBytes(serialized)
+  try {
+    totalBytes += existingBankRecordBytes(storage)
+  } catch {
+    return failedSave(totalBytes)
+  }
+  if (totalBytes > limitBytes) {
     return {
       status: 'failed',
       message: '作答记录超过浏览器本地存储上限，最新修改尚未保存。',
-      bytes: serializedBytes(JSON.stringify(baseState)),
-      omittedBankKeys: state.importedBanks.map((bank) => bank.key)
+      bytes: totalBytes,
+      omittedBankKeys: []
     }
   }
+  try {
+    saveIfChanged(storage, PRACTICE_SESSION_STORAGE_KEY, serialized)
+  } catch {
+    return failedSave(totalBytes)
+  }
+  return { status: 'saved', message: '作答已保存在当前浏览器。', bytes: totalBytes, omittedBankKeys: [] }
+}
 
-  const orderedBanks = [...state.importedBanks].sort((left, right) =>
+export function saveStoredImportedBanks(
+  storage: StorageLike,
+  state: StoredPracticeState,
+  limitBytes = PRACTICE_STORAGE_LIMIT_BYTES
+): SavePracticeStateResult {
+  const sessionSerialized = JSON.stringify(sessionRecord(getSessionFields(state)))
+  const normalizedBanks = state.importedBanks
+    .map(migrateStoredBankSnapshot)
+    .filter(isStoredBankSnapshot)
+  const orderedBanks = [...normalizedBanks].sort((left, right) =>
     Number(right.key === state.activeBankKey) - Number(left.key === state.activeBankKey)
   )
   const includedBanks: StoredBankSnapshot[] = []
   const omittedBankKeys: string[] = []
-  for (const snapshot of orderedBanks) {
-    const candidate = { ...baseState, importedBanks: [...includedBanks, snapshot] }
-    if (stateWithinLimit(candidate, limitBytes)) includedBanks.push(snapshot)
-    else omittedBankKeys.push(snapshot.key)
-  }
-
-  const finalState: StoredPracticeState = { ...baseState, importedBanks: includedBanks }
-  const serialized = stateWithinLimit(finalState, limitBytes)
-  if (!serialized) {
+  const emptyBanksSerialized = JSON.stringify(bankRecord([]))
+  const baseBytes = serializedBytes(sessionSerialized) + serializedBytes(emptyBanksSerialized)
+  if (baseBytes > limitBytes) {
     return {
       status: 'failed',
       message: '作答记录超过浏览器本地存储上限，最新修改尚未保存。',
-      bytes: serializedBytes(JSON.stringify(finalState)),
-      omittedBankKeys
+      bytes: baseBytes,
+      omittedBankKeys: orderedBanks.map((bank) => bank.key)
     }
   }
 
-  try {
-    storage.setItem(key, serialized)
-  } catch {
-    return {
-      status: 'failed',
-      message: '浏览器拒绝写入本地记录，可能是存储空间已满或禁用了站点存储。',
-      bytes: serializedBytes(serialized),
-      omittedBankKeys
+  for (const snapshot of orderedBanks) {
+    const candidate = JSON.stringify(bankRecord([...includedBanks, snapshot]))
+    if (baseBytes - serializedBytes(emptyBanksSerialized) + serializedBytes(candidate) <= limitBytes) {
+      includedBanks.push(snapshot)
+    } else {
+      omittedBankKeys.push(snapshot.key)
     }
+  }
+
+  const serialized = JSON.stringify(bankRecord(includedBanks))
+  const totalBytes = serializedBytes(sessionSerialized) + serializedBytes(serialized)
+  try {
+    saveIfChanged(storage, PRACTICE_BANKS_STORAGE_KEY, serialized)
+  } catch {
+    return failedSave(totalBytes, omittedBankKeys)
   }
 
   if (omittedBankKeys.length > 0) {
     return {
       status: 'partial',
       message: '作答已保存，但部分本地导入题库超过存储上限；刷新后需要重新导入这些题库。',
-      bytes: serializedBytes(serialized),
+      bytes: totalBytes,
       omittedBankKeys
     }
   }
   return {
     status: 'saved',
     message: '作答已保存在当前浏览器。',
-    bytes: serializedBytes(serialized),
+    bytes: totalBytes,
     omittedBankKeys: []
   }
+}
+
+export function saveStoredPracticeState(
+  storage: StorageLike,
+  state: StoredPracticeState,
+  limitBytes = PRACTICE_STORAGE_LIMIT_BYTES
+): SavePracticeStateResult {
+  let sessionResult = saveStoredPracticeSession(storage, getSessionFields(state), limitBytes)
+  if (sessionResult.status === 'failed') {
+    if (sessionResult.bytes <= limitBytes) return sessionResult
+    const bankResult = saveStoredImportedBanks(storage, state, limitBytes)
+    if (bankResult.status === 'failed') return sessionResult
+    sessionResult = saveStoredPracticeSession(storage, getSessionFields(state), limitBytes)
+    if (sessionResult.status === 'failed') return sessionResult
+    return bankResult.status === 'partial' ? bankResult : sessionResult
+  }
+  return saveStoredImportedBanks(storage, state, limitBytes)
+}
+
+export function removeStoredPracticeData(storage: RemovableStorageLike): string[] {
+  const failedKeys: string[] = []
+  for (const key of PRACTICE_STORAGE_KEYS) {
+    try {
+      storage.removeItem(key)
+    } catch {
+      failedKeys.push(key)
+    }
+  }
+  return failedKeys
 }

@@ -17,6 +17,7 @@ import {
 const props = defineProps<{
   model: ReturnType<typeof useQuestionLibrary>
   examStatuses?: Record<string, ExamBankStatus>
+  skillGuideHref: string
 }>()
 const emit = defineEmits<{
   'import-banks': [files: File[]]
@@ -184,23 +185,18 @@ function formatSeconds(seconds: number): string {
 <template>
   <section class="intro library-intro">
     <div class="intro-copy">
-      <p class="eyebrow"><span class="eyebrow-line" />YOUR LIBRARY</p>
-      <h1>把题库，<em>收好。</em></h1>
-      <p class="intro-text">找到一套题，继续练习。</p>
+      <h1 class="library-slogan">本地处理，作答与进度留在当前浏览器。</h1>
       <div class="library-intro-notes">
         <a
           class="library-import-guide"
-          href="https://github.com/quynj/practice-room/blob/main/plugin/skills/quynj-question-bank-converter/SKILL.md"
+          :href="props.skillGuideHref"
           target="_blank"
           rel="noopener noreferrer"
         >
           <span class="library-import-label">导入自己的题库</span>
-          <span class="library-import-copy">把 Markdown、文本或 PDF 交给 Agent，用<strong>题库转换 Skill</strong>整理成 JSON，再导入刷题室。</span>
-          <span class="library-import-arrow" aria-hidden="true">↗</span>
+          <span class="library-import-copy">把 Markdown、文本或 PDF 交给 Agent，生成可导入的 JSON。<strong>Skill 安装与使用示例</strong></span>
+          <span class="library-import-arrow" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5 10 14M5 8v11h11v-4" /></svg></span>
         </a>
-        <p class="library-privacy-note">
-          <strong>本地处理</strong><i aria-hidden="true">·</i>作答与进度会自动保存在当前浏览器，刷新后可继续；本地导入题库在容量允许时也会保存。
-        </p>
       </div>
     </div>
     <button
@@ -216,7 +212,7 @@ function formatSeconds(seconds: number): string {
         <i aria-hidden="true">·</i>
         当前第 {{ continuePosition }} 题
       </span>
-      <span class="continue-cta">继续刷题 <i aria-hidden="true">↗</i></span>
+      <span class="continue-cta">继续刷题 <i aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></i></span>
       <span class="continue-progress" aria-hidden="true"><i :style="{ width: `${continueProgress}%` }" /></span>
     </button>
   </section>
@@ -224,7 +220,6 @@ function formatSeconds(seconds: number): string {
   <section class="library-workspace" aria-label="题库管理">
     <div class="library-toolbar">
       <div>
-        <p class="section-kicker">01 / IMPORT</p>
         <h2>我的题库 <span>{{ String(bankEntries.length).padStart(2, '0') }}</span></h2>
       </div>
       <div class="library-actions">
@@ -251,16 +246,16 @@ function formatSeconds(seconds: number): string {
           class="button button-accent merge-banks-button"
           type="button"
           @click="mergeBanksInMode"
-        >合并 {{ mergeSelection.length }} 个题库 <span aria-hidden="true">＋</span></button>
+        >合并 {{ mergeSelection.length }} 个题库 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg></span></button>
         <label class="button button-dark import-banks-button">
-          <span>＋ 导入题库与答案</span><span aria-hidden="true">多选 JSON ↗</span>
+          <span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg> 导入题库与答案</span><span aria-hidden="true">多选 JSON <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span>
           <input class="visually-hidden" type="file" accept=".json,application/json" multiple @change="handleBankChange">
         </label>
       </div>
     </div>
 
     <p v-if="bankEntries.length === 0" class="library-empty">
-      <span class="empty-mark" aria-hidden="true">＋</span>
+      <span class="empty-mark" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg></span>
       <strong>{{ isPlatformBankLoading ? '正在载入本平台题库' : '从第一份题库开始' }}</strong>
       <span>{{ isPlatformBankLoading ? '正在读取题库目录与配套答案。' : '平台题库会自动载入；也可以导入自己的题库和答案，或合并多份题库。' }}</span>
     </p>
@@ -271,7 +266,7 @@ function formatSeconds(seconds: number): string {
       </p>
       <div class="bank-filters">
         <label class="bank-search">
-          <span aria-hidden="true">⌕</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4 4" /></svg></span>
           <input v-model="searchQuery" type="search" aria-label="搜索题库标题" placeholder="搜索题库标题">
         </label>
         <label class="bank-sort">
@@ -384,7 +379,7 @@ function formatSeconds(seconds: number): string {
               </label>
             </template>
             <label v-else class="file-picker file-picker-compact answer-upload">
-              <span class="picker-icon picker-icon-small" aria-hidden="true">↥</span>
+              <span class="picker-icon picker-icon-small" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16" /></svg></span>
               <span>
                 <strong>导入对应答案</strong>
                 <small>按题目 ID 自动匹配</small>
@@ -401,9 +396,9 @@ function formatSeconds(seconds: number): string {
               class="button button-outline start-exam"
               type="button"
               @click="emit('open-exam', entry.key)"
-            >{{ examButtonLabel(entry.key) }} <span aria-hidden="true">↗</span></button>
+            >{{ examButtonLabel(entry.key) }} <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
             <button class="button button-dark start-practice" type="button" @click="emit('start-practice', entry.key)">
-              {{ entry.key === activeBankKey ? '继续刷题' : '开始刷题' }} <span aria-hidden="true">↗</span>
+              {{ entry.key === activeBankKey ? '继续刷题' : '开始刷题' }} <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span>
             </button>
           </div>
         </article>

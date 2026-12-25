@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+# Local design workflow artifacts
+.impeccable/
+# VitePress generated cache
+docs/.vitepress/cache/
 
 # Editor directories and files
 .vscode

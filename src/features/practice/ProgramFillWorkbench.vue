@@ -139,7 +139,7 @@ function handleSubmit(): void {
           </span>
           <span class="program-fill-code-toggle">
             <small>{{ filledIndexes.length }} / {{ totalBlankCount }} 空</small>
-            <i aria-hidden="true">⌄</i>
+            <i aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></i>
           </span>
         </summary>
         <div class="program-fill-code-content" @focusin="handleFocusIn">
@@ -170,7 +170,7 @@ function handleSubmit(): void {
           type="button"
           :aria-describedby="statusId"
           @click="handleSubmit"
-        >{{ submitLabel }} <span aria-hidden="true">↗</span></button>
+        >{{ submitLabel }} <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7" /></svg></span></button>
       </footer>
     </section>
   </div>

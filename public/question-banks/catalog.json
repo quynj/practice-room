@@ -384,6 +384,18 @@
       "categoryIds": ["web.frontend"],
       "questionBankUrl": "html/26秋-前端技术-第7章习题-题库.json",
       "answerUrl": "html/26秋-前端技术-第7章习题-答案.json"
+    },
+    {
+      "id": "html-2129903174146289664",
+      "categoryIds": ["web.frontend"],
+      "questionBankUrl": "html/26秋-前端技术-第7章程序填空题-题库.json",
+      "answerUrl": "html/26秋-前端技术-第7章程序填空题-答案.json"
+    },
+    {
+      "id": "html-2132484786963320832",
+      "categoryIds": ["web.frontend"],
+      "questionBankUrl": "html/26秋-前端技术-第8章习题-题库.json",
+      "answerUrl": "html/26秋-前端技术-第8章习题-答案.json"
     }
   ]
 }
