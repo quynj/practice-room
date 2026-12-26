@@ -2,7 +2,7 @@
 
 一个在浏览器中运行的静态刷题工具。整理题库、练习和模拟考试都在本机完成，无需账号或后端。
 
-**在线使用** · [打开刷题室](https://quynj.github.io/practice/) · [阅读使用指南](https://quynj.github.io/practice/guide/) · [查看题库转换 Skill](./plugin/skills/quynj-question-bank-converter/SKILL.md)
+**在线使用** · [打开刷题室](https://quynj.github.io/practice/) · [阅读使用指南](https://quynj.github.io/practice/guide/) · [查看题库转换 Skill](./.agents/skills/quynj-question-bank-converter/SKILL.md)
 
 ## 截图
 
@@ -47,7 +47,7 @@ npx skills add quynj/practice-room --skill quynj-question-bank-converter -y
 ```
 
 Skill 仅整理用户提供的资料，不查询隐藏答案，也不执行题目代码。
-安装步骤和可直接发给 Agent 的转换示例见[Agent Skill 安装与使用指南](./docs/how-to/agent-skill.md)。
+安装命令、可直接发给 Agent 的转换示例和本仓库其他 Skill 见[Agent Skill 指南与索引](./docs/reference/agent-skills.md)。
 
 ## 本地数据与隐私
 
@@ -70,6 +70,9 @@ Skill 仅整理用户提供的资料，不查询隐藏答案，也不执行题�
 | [功能参考](./docs/reference/features.md) | 查找界面功能与行为边界 |
 | [通用 JSON 契约](./docs/general-json-contract.md) | 生成兼容的题库和答案文件 |
 | [系统规格 SDD](./docs/SDD.md) | 维护数据、渲染、安全与系统行为 |
+| [更新日志](./CHANGELOG.md) | 按日期查看刷题室功能、修复和维护变化 |
+| [贡献指南](./CONTRIBUTING.md) | 查看分支、验证与 Pull Request 流程 |
+| [Agent Skills 索引](./docs/reference/agent-skills.md) | 查看题库转换与提交 PR 的 Skill 安装示例 |
 | [后续待办](./docs/TODO.md) | 查看正在处理的改进项 |
 
 ## 本地开发
@@ -109,6 +112,7 @@ npm run build
 | `src/features/exam/` | 考试草稿、计时、交卷核对和结果 |
 | `src/features/import/` | 通用 JSON 解析与旧 Pintia 格式兼容 |
 | `src/features/common/` | 跨功能的数据模型和本地存储 |
+| `.agents/skills/` | 随仓库维护、可单独安装的 Agent Skills |
 | `src/styles/` | 全站布局、颜色变量、浅色和深色主题 |
 | `public/question-banks/` | 随应用发布的题库数据和目录 |
 | `docs/` | 使用指南、格式契约和维护文档 |
