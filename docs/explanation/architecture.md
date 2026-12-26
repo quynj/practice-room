@@ -21,7 +21,7 @@
 | `src/features/practice/` | 练习视图、题组、作答和会话状态 |
 | `src/features/exam/` | 考试会话、时长、计时、交卷和核对 |
 | `src/features/import/` | 通用解析、格式检测、调度和旧 Pintia 适配 |
-| `src/features/common/` | 领域类型、合并、随机抽题和本地状态 |
+| `src/features/common/` | 领域类型、合并、随机抽题、练习状态和主题偏好保存 |
 | `src/components/`、`src/utils/` | 通用展示组件和 Markdown 能力 |
 | `public/question-banks/` | 静态题库目录和数据 |
 
@@ -54,7 +54,7 @@
 
 ## 保存边界
 
-浏览器持久化由独立模块封装。平台题库正文不会保存，本地导入题库在容量允许时保存。
+浏览器持久化由独立模块封装。平台题库正文不会保存，本地导入题库在容量允许时保存；主题偏好使用独立键保存。
 
 保存前会校验结构、来源 URL 和大小；写入失败时保留上一份有效快照。
 

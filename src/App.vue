@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import ThemeToggle from './components/ThemeToggle.vue'
+import { removeStoredTheme, THEME_STORAGE_KEY } from './features/common/theme-storage'
 import {
   hasLegacyStoredPracticeState,
   capturePracticeStorageValues,
@@ -387,6 +388,7 @@ function clearLocalData(): void {
     persistTimer = null
   }
   const failedKeys = removeStoredPracticeData(window.localStorage)
+  if (!removeStoredTheme(window.localStorage)) failedKeys.push(THEME_STORAGE_KEY)
   if (failedKeys.length > 0) {
     setNotice('部分刷题室数据无法删除。本页已停止保存，请检查浏览器站点存储后重新载入。', true)
     return
