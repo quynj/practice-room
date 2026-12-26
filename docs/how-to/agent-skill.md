@@ -33,4 +33,4 @@ npx skills add quynj/practice-room --skill quynj-question-bank-converter -y
 
 输出的 JSON 可以在刷题室首页通过“导入题库与答案”载入。若题库和答案分开保存，答案按 `questionId` 与题目关联。更多字段和校验规则见[通用 JSON 数据契约](../general-json-contract.md)。
 
-Skill 源码与完整转换规则见[GitHub 上的 Skill 文档](https://github.com/quynj/practice-room/blob/main/plugin/skills/quynj-question-bank-converter/SKILL.md)。
+Skill 源码与完整转换规则见[GitHub 上的 Skill 文档](https://github.com/quynj/practice-room/blob/main/.agents/skills/quynj-question-bank-converter/SKILL.md)。其他 Agent Skill 的安装命令见 [Agent Skills 索引](../reference/agent-skills.md)。

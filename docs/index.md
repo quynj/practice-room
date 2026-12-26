@@ -24,6 +24,7 @@
 - [功能清单](./reference/features.md)：所有用户可见功能及其边界。
 - [界面与状态](./reference/interface.md)：按钮、题型、进度和判定状态。
 - [本地保存与容量](./reference/storage.md)：浏览器存储、恢复和失败提示。
+- [Agent Skills 索引](./reference/agent-skills.md)：题库转换和提交 PR 的 Skill 安装与源码。
 - [通用 JSON 数据契约](./general-json-contract.md)：题库与答案的权威格式。
 - [旧 Pintia 兼容适配](./pintia-adapters/README.md)：历史导出格式及转换边界。
 
@@ -36,6 +37,8 @@
 
 ## 维护者入口
 
+- [更新日志](./changelog.md)：按日期查看功能、修复和维护变化。
+- [贡献指南](../CONTRIBUTING.md)：协作、验证和 Pull Request 流程。
 - [系统规格说明 SDD](./SDD.md)：行为、数据、安全与维护基准。
 - [改进事项记录 TODO](https://github.com/quynj/practice-room/issues)：在仓库中查看和跟踪改进事项。
 - [Agent 开发约定](../AGENTS.md)：仓库内的代码和文档约定。

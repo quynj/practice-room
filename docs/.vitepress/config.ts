@@ -19,6 +19,8 @@ export default defineConfig({
           '../README.md': 'README.md',
           '../../README.md': 'README.md',
           '../AGENTS.md': 'AGENTS.md',
+          '../CONTRIBUTING.md': 'CONTRIBUTING.md',
+          '../../CONTRIBUTING.md': 'CONTRIBUTING.md',
           '../public/question-banks/README.md': 'public/question-banks/README.md',
         }
         const sourceFile = href ? sourceFiles[href] : undefined
@@ -41,6 +43,7 @@ export default defineConfig({
       { text: '入门教程', link: '/tutorials/getting-started' },
       { text: '操作指南', link: '/how-to/import-data' },
       { text: '数据格式', link: '/general-json-contract' },
+      { text: '更新日志', link: '/changelog' },
       { text: '维护者文档', link: '/SDD' },
     ],
     sidebar: [
@@ -69,6 +72,7 @@ export default defineConfig({
           { text: '功能清单', link: '/reference/features' },
           { text: '界面与状态', link: '/reference/interface' },
           { text: '本地保存与容量', link: '/reference/storage' },
+          { text: 'Agent Skills', link: '/reference/agent-skills' },
         ],
       },
       {
@@ -91,6 +95,7 @@ export default defineConfig({
       {
         text: '维护者文档',
         items: [
+          { text: '更新日志', link: '/changelog' },
           { text: '系统规格说明（SDD）', link: '/SDD' },
           { text: '后续待办（TODO）', link: 'https://github.com/quynj/practice-room/issues' },
         ],

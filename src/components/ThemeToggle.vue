@@ -1,16 +1,35 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-
-type ThemeName = 'light' | 'dark'
+import { readStoredTheme, saveStoredTheme, type ThemeName } from '../features/common/theme-storage'
 
 const root = document.documentElement
-const theme = ref<ThemeName>(root.dataset.theme === 'dark' ? 'dark' : 'light')
+const theme = ref<ThemeName>(loadTheme())
+
+root.dataset.theme = theme.value
+updateThemeColor(theme.value)
+
+function loadTheme(): ThemeName {
+  try {
+    return readStoredTheme(window.localStorage)
+  } catch {
+    return 'light'
+  }
+}
+
+function updateThemeColor(selectedTheme: ThemeName): void {
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (themeColor) themeColor.content = selectedTheme === 'dark' ? '#171714' : '#f3f1e9'
+}
 
 function toggleTheme(): void {
   theme.value = theme.value === 'dark' ? 'light' : 'dark'
   root.dataset.theme = theme.value
-  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-  if (themeColor) themeColor.content = theme.value === 'dark' ? '#171714' : '#f3f1e9'
+  updateThemeColor(theme.value)
+  try {
+    saveStoredTheme(window.localStorage, theme.value)
+  } catch {
+    // Keep theme switching available when browser storage is blocked.
+  }
 }
 </script>
 

@@ -2,7 +2,7 @@
 
 一个在浏览器中运行的静态刷题工具。整理题库、练习和模拟考试都在本机完成，无需账号或后端。
 
-**在线使用** · [打开刷题室](https://quynj.github.io/practice/) · [阅读使用指南](https://quynj.github.io/practice/guide/) · [查看题库转换 Skill](./plugin/skills/quynj-question-bank-converter/SKILL.md)
+**在线使用** · [打开刷题室](https://quynj.github.io/practice/) · [阅读使用指南](https://quynj.github.io/practice/guide/) · [查看题库转换 Skill](./.agents/skills/quynj-question-bank-converter/SKILL.md)
 
 ## 截图
 
@@ -18,7 +18,7 @@
 - 练习支持题型筛选、随机抽题、错题复习、显示或隐藏答案。
 - 模拟考试有独立草稿、可选倒计时和交卷后的逐题核对。
 - 合并多份题库，按题目 ID 去重，并保留来源题号。
-- 界面支持浅色和深色主题，可从页眉随时切换。主题选择只保存在当前页面，刷新后回到浅色。
+- 界面支持浅色和深色主题，可从页眉随时切换。主题选择保存在当前浏览器，刷新后会恢复上次选择。
 - 支持 Markdown、代码高亮、数学公式和多种编程语言编辑。导入的代码只作为文本展示，不会执行。
 
 ## 开始使用
@@ -47,15 +47,14 @@ npx skills add quynj/practice-room --skill quynj-question-bank-converter -y
 ```
 
 Skill 仅整理用户提供的资料，不查询隐藏答案，也不执行题目代码。
-安装步骤和可直接发给 Agent 的转换示例见[Agent Skill 安装与使用指南](./docs/how-to/agent-skill.md)。
+安装命令、可直接发给 Agent 的转换示例和本仓库其他 Skill 见[Agent Skill 指南与索引](./docs/reference/agent-skills.md)。
 
 ## 本地数据与隐私
 
 - 应用没有服务端 API，不会上传题库、答案或作答，也不会向外部平台提交作答。
-- 练习进度、考试草稿和可恢复的本地题库保存在当前浏览器的 `localStorage` 中。
+- 练习进度、考试草稿、可恢复的本地题库和主题选择保存在当前浏览器的 `localStorage` 中。
 - 状态总量有 4 MiB 上限，空间不足时会优先保留当前题库并提示未保存的部分。
-- 浏览器存储不会跨设备同步。页脚的“清除本机数据”入口会先确认，再删除刷题室自己的练习、考试和本地题库数据，不影响同域名下的其他项目。
-- 主题选择只保存在当前页面，不写入浏览器存储。
+- 浏览器存储不会跨设备同步。页脚的“清除本机数据”入口会先确认，再删除刷题室自己的练习、考试、本地题库数据和主题选择，不影响同域名下的其他项目。
 - 题目中的 HTTPS 图片由浏览器直接向图片主机请求。复制内容仅在用户操作后写入系统剪贴板。
 - Markdown 原始 HTML 会被禁用并净化，导入的代码只编辑和展示，不会运行。
 
@@ -71,6 +70,9 @@ Skill 仅整理用户提供的资料，不查询隐藏答案，也不执行题�
 | [功能参考](./docs/reference/features.md) | 查找界面功能与行为边界 |
 | [通用 JSON 契约](./docs/general-json-contract.md) | 生成兼容的题库和答案文件 |
 | [系统规格 SDD](./docs/SDD.md) | 维护数据、渲染、安全与系统行为 |
+| [更新日志](./CHANGELOG.md) | 按日期查看刷题室功能、修复和维护变化 |
+| [贡献指南](./CONTRIBUTING.md) | 查看分支、验证与 Pull Request 流程 |
+| [Agent Skills 索引](./docs/reference/agent-skills.md) | 查看题库转换与提交 PR 的 Skill 安装示例 |
 | [后续待办](./docs/TODO.md) | 查看正在处理的改进项 |
 
 ## 本地开发
@@ -110,6 +112,7 @@ npm run build
 | `src/features/exam/` | 考试草稿、计时、交卷核对和结果 |
 | `src/features/import/` | 通用 JSON 解析与旧 Pintia 格式兼容 |
 | `src/features/common/` | 跨功能的数据模型和本地存储 |
+| `.agents/skills/` | 随仓库维护、可单独安装的 Agent Skills |
 | `src/styles/` | 全站布局、颜色变量、浅色和深色主题 |
 | `public/question-banks/` | 随应用发布的题库数据和目录 |
 | `docs/` | 使用指南、格式契约和维护文档 |
