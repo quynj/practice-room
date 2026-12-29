@@ -23,6 +23,10 @@ import ExamStartDialog from './features/exam/ExamStartDialog.vue'
 import ExamView from './features/exam/ExamView.vue'
 import { useExamSession } from './features/exam/useExamSession'
 import LibraryView from './features/library/LibraryView.vue'
+import {
+  IMPORT_GUIDE_DISMISSED_STORAGE_KEY,
+  removeImportGuideDismissal
+} from './features/library/import-guide-storage'
 import { useQuestionLibrary } from './features/library/useQuestionLibrary'
 import PracticeView from './features/practice/PracticeView.vue'
 import { usePracticeSession } from './features/practice/usePracticeSession'
@@ -378,7 +382,7 @@ function clearLocalData(): void {
     ? `\n\n${hasRunningTimedExam ? '倒计时不会暂停。' : ''}未交卷作答和相关考试记录也会一并删除。`
     : ''
   const confirmed = window.confirm(
-    `确定清除本机刷题室数据吗？\n\n将删除练习进度、考试记录，以及本地导入或合并的题库。平台题库会在重新载入后从目录恢复。${examWarning}`
+    `确定清除本机刷题室数据吗？\n\n将删除练习进度、考试记录、本地导入或合并的题库，以及主题和导入提示偏好。平台题库会在重新载入后从目录恢复。${examWarning}`
   )
   if (!confirmed) return
 
@@ -389,6 +393,7 @@ function clearLocalData(): void {
   }
   const failedKeys = removeStoredPracticeData(window.localStorage)
   if (!removeStoredTheme(window.localStorage)) failedKeys.push(THEME_STORAGE_KEY)
+  if (!removeImportGuideDismissal(window.localStorage)) failedKeys.push(IMPORT_GUIDE_DISMISSED_STORAGE_KEY)
   if (failedKeys.length > 0) {
     setNotice('部分刷题室数据无法删除。本页已停止保存，请检查浏览器站点存储后重新载入。', true)
     return
@@ -545,15 +550,12 @@ function retakeExam(): void {
     </main>
 
     <footer class="page-footer">
-      <span>题间 / A QUIET PLACE TO PRACTICE</span>
       <a
-        v-if="screen === 'library'"
         class="footer-repository"
         href="https://github.com/quynj/practice-room"
         target="_blank"
         rel="noopener noreferrer"
       >项目仓库 <span aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5 10 14M5 8v11h11v-4" /></svg></span></a>
-      <span>{{ screen === 'exam' ? '考试作答与结果仅保存在当前浏览器' : '作答自动保存在当前浏览器' }} <i aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Zm7 12 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></svg></i></span>
       <button
         class="clear-storage-button"
         type="button"

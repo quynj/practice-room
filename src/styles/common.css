@@ -250,7 +250,7 @@ h1 em { color: var(--accent); font-weight: 400; }
 .library-intro h1 { font-size: clamp(34px, 4.2vw, 48px); }
 .library-intro h1.library-slogan { max-width: 700px; font-size: clamp(32px, 4.2vw, 48px); line-height: 1.22; }
 .library-intro .intro-text { max-width: 420px; margin-top: 8px; font-size: 11px; }
-.library-intro-notes { max-width: 520px; margin-top: 17px; border-top: 1px solid var(--line-dark); }
+.library-intro-notes { position: relative; max-width: 520px; margin-top: 17px; padding-right: 42px; border-top: 1px solid var(--line-dark); }
 .library-import-guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 14px; padding: 12px 0 13px; border-bottom: 1px solid var(--line); color: var(--theme-text-596258); text-decoration: none; transition: color .18s; }
 .library-import-label { color: var(--accent); font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 .library-import-copy { grid-column: 1; font-size: 10px; line-height: 1.7; }
@@ -259,6 +259,9 @@ h1 em { color: var(--accent); font-weight: 400; }
 .library-import-guide:hover { color: var(--ink); }
 .library-import-guide:hover .library-import-arrow { transform: translate(2px, -2px); border-color: var(--forest); background: var(--forest-fill); color: var(--on-forest); }
 .library-import-guide:focus-visible { outline: 2px solid var(--forest); outline-offset: 4px; }
+.library-import-dismiss { position: absolute; top: 9px; right: 0; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-dark); background: transparent; color: var(--muted); cursor: pointer; font: 18px/1 var(--sans); transition: border-color .18s, color .18s, background .18s; }
+.library-import-dismiss:hover { border-color: var(--accent); background: var(--theme-surface-rgba-255-253-248-7); color: var(--accent); }
+.library-import-dismiss:focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
 .library-privacy-note { margin: 0; padding-top: 10px; color: var(--muted); font-size: 9px; line-height: 1.7; }
 .library-privacy-note strong { color: var(--forest); font-size: 8px; font-weight: 650; letter-spacing: .08em; }
 .library-privacy-note i { padding: 0 5px; color: var(--accent); font-style: normal; }
@@ -555,8 +558,8 @@ select:disabled, .count-field:has(input:disabled) { opacity: .5; }
 .inline-blank { display: inline-block; min-width: 3.2em; height: .9em; margin: 0 .12em; border-bottom: 1px solid currentColor; vertical-align: baseline; }
 .inline-blank-input { width: auto; min-width: 3.2em; max-width: 100%; field-sizing: content; height: 1.65em; margin: 0 .2ch; padding: 0 .15em; border: 0; border-bottom: 1px solid var(--theme-edge-bcb39e); outline: 0; background: transparent; color: inherit; font: inherit; vertical-align: baseline; }
 .inline-blank-input:focus { border-bottom-color: var(--forest); background: var(--theme-surface-rgba-40-68-58-08); }
-.markdown-content pre .inline-blank-input { border-bottom-color: var(--theme-edge-d5bc75); background: var(--theme-surface-37443d); color: var(--theme-text-fffdf8); }
-.markdown-content pre .inline-blank-input:focus { border-bottom-color: var(--theme-edge-fffdf8); background: var(--theme-surface-44564c); }
+.markdown-content pre .inline-blank-input { border-bottom-color: var(--code-keyword); background: var(--code-foreground); color: var(--code-background); }
+.markdown-content pre .inline-blank-input:focus { border-bottom-color: var(--code-keyword); background: var(--code-background); color: var(--code-foreground); outline: 2px solid var(--code-keyword); outline-offset: 1px; }
 .program-fill { min-width: 0; }
 .program-fill-guidance { margin-bottom: 9px; }
 .program-fill-workbench { min-width: 0; margin-top: 21px; border: 1px solid var(--theme-edge-d8d3c6); background: var(--theme-surface-f5f3ec); box-shadow: 0 5px 18px rgba(53,49,37,.04); }
@@ -1026,7 +1029,6 @@ select:disabled, .count-field:has(input:disabled) { opacity: .5; }
   .question-meta { grid-template-columns: 1fr; }
   .copy-question-button { justify-self: start; }
   .question-card { padding-right: 17px; padding-left: 17px; }
-  .page-footer > span:first-child { display: none; }
   .page-footer { font-size: 7px; }
   .floating-actions-practice { right: 14px; left: 14px; }
   .floating-actions-practice .floating-action { flex: 1 1 50%; padding-right: 8px; padding-left: 8px; }
