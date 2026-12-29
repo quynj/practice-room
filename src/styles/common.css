@@ -555,8 +555,8 @@ select:disabled, .count-field:has(input:disabled) { opacity: .5; }
 .inline-blank { display: inline-block; min-width: 3.2em; height: .9em; margin: 0 .12em; border-bottom: 1px solid currentColor; vertical-align: baseline; }
 .inline-blank-input { width: auto; min-width: 3.2em; max-width: 100%; field-sizing: content; height: 1.65em; margin: 0 .2ch; padding: 0 .15em; border: 0; border-bottom: 1px solid var(--theme-edge-bcb39e); outline: 0; background: transparent; color: inherit; font: inherit; vertical-align: baseline; }
 .inline-blank-input:focus { border-bottom-color: var(--forest); background: var(--theme-surface-rgba-40-68-58-08); }
-.markdown-content pre .inline-blank-input { border-bottom-color: var(--theme-edge-d5bc75); background: var(--theme-surface-37443d); color: var(--theme-text-fffdf8); }
-.markdown-content pre .inline-blank-input:focus { border-bottom-color: var(--theme-edge-fffdf8); background: var(--theme-surface-44564c); }
+.markdown-content pre .inline-blank-input { border-bottom-color: var(--code-keyword); background: var(--code-foreground); color: var(--code-background); }
+.markdown-content pre .inline-blank-input:focus { border-bottom-color: var(--code-keyword); background: var(--code-background); color: var(--code-foreground); outline: 2px solid var(--code-keyword); outline-offset: 1px; }
 .program-fill { min-width: 0; }
 .program-fill-guidance { margin-bottom: 9px; }
 .program-fill-workbench { min-width: 0; margin-top: 21px; border: 1px solid var(--theme-edge-d8d3c6); background: var(--theme-surface-f5f3ec); box-shadow: 0 5px 18px rgba(53,49,37,.04); }
