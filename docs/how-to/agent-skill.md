@@ -33,4 +33,10 @@ npx skills add quynj/practice-room --skill quynj-question-bank-converter -y
 
 输出的 JSON 可以在刷题室首页通过“导入题库与答案”载入。若题库和答案分开保存，答案按 `questionId` 与题目关联。更多字段和校验规则见[通用 JSON 数据契约](../general-json-contract.md)。
 
+## Pintia 题库导入示例
+
+如果要整理 Pintia 题库，可以使用我在 GitHub 上开源并维护的浏览器扩展 [pintia-answer-extension](https://github.com/quynj/pintia-answer-extension) 导出题库，再将导出的 JSON 文件导入刷题室。该扩展介绍的功能包括题库导出和 AI 辅助作答。扩展与刷题室没有直接集成关系，AI 辅助作答由扩展提供，不由刷题室托管。
+
+操作时，先按扩展的说明从 Pintia 导出题库 JSON，再回到刷题室首页选择“导入题库与答案”并载入文件。刷题室在当前浏览器本地处理导入的数据，不会将其上传到刷题室服务端。此本地处理说明仅针对刷题室，扩展及其 AI 辅助作答的数据处理方式请查看扩展自己的说明。
+
 Skill 源码与完整转换规则见[GitHub 上的 Skill 文档](https://github.com/quynj/practice-room/blob/main/.agents/skills/quynj-question-bank-converter/SKILL.md)。其他 Agent Skill 的安装命令见 [Agent Skills 索引](../reference/agent-skills.md)。
