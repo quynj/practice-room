@@ -13,6 +13,7 @@ import {
   MERGED_BANK_CATEGORY,
   type BankCategory
 } from './question-bank-catalog.ts'
+import { readImportGuideDismissal, saveImportGuideDismissal } from './import-guide-storage.ts'
 
 const props = defineProps<{
   model: ReturnType<typeof useQuestionLibrary>
@@ -40,6 +41,16 @@ const selectedCategoryId = ref('')
 const sortMode = ref<BankSortMode>('default')
 const requestedPage = ref(1)
 const isMergeMode = ref(false)
+const importGuideStorage = (() => {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+})()
+const isImportGuideDismissed = ref(importGuideStorage
+  ? readImportGuideDismissal(importGuideStorage)
+  : false)
 
 const categoryFilters = computed(() => {
   const categoriesById = new Map<string, { category: BankCategory; count: number }>()
@@ -180,13 +191,18 @@ function formatSeconds(seconds: number): string {
     ? `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
     : `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
 }
+
+function dismissImportGuide(): void {
+  isImportGuideDismissed.value = true
+  if (importGuideStorage) saveImportGuideDismissal(importGuideStorage)
+}
 </script>
 
 <template>
   <section class="intro library-intro">
     <div class="intro-copy">
       <h1 class="library-slogan">本地处理，作答与进度留在当前浏览器。</h1>
-      <div class="library-intro-notes">
+      <div v-if="!isImportGuideDismissed" class="library-intro-notes">
         <a
           class="library-import-guide"
           :href="props.skillGuideHref"
@@ -197,6 +213,13 @@ function formatSeconds(seconds: number): string {
           <span class="library-import-copy">把 Markdown、文本或 PDF 交给 Agent，生成可导入的 JSON。<strong>Skill 安装与使用示例</strong></span>
           <span class="library-import-arrow" aria-hidden="true"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5 10 14M5 8v11h11v-4" /></svg></span>
         </a>
+        <button
+          class="library-import-dismiss"
+          type="button"
+          aria-label="关闭导入题库提示"
+          title="下次不再提示"
+          @click="dismissImportGuide"
+        >×</button>
       </div>
     </div>
     <button
